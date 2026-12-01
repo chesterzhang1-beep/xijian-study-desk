@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="习间是面向大学生的个人工作台，帮助你管理课程任务、专注学习和准备 AI 提问。">
+  <title>习间 · 学习工作台</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="games.js"></script>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#overview"><span class="brand-mark" data-icon="book"></span><span>习间<small>学习工作台</small></span></a>
+    <nav aria-label="工作台导航">
+      <a href="#overview" aria-current="page"><span data-icon="grid"></span>总览</a>
+      <a href="#tasks"><span data-icon="list"></span>课程任务</a>
+      <a href="#focus"><span data-icon="clock"></span>专注计时</a>
+      <a href="#assistant"><span data-icon="spark"></span>学习助手</a>
+      <a href="#games"><span data-icon="game"></span>课间小游戏</a>
+    </nav>
+    <div class="rail-foot"><span data-icon="device"></span>本机学习空间</div>
+  </aside>
+
+  <main id="overview">
+    <header class="topbar">
+      <span>我的工作台</span>
+      <div><span class="header-date"><span data-icon="calendar"></span><time id="today"></time></span><button type="button" class="primary" data-add><span data-icon="plus"></span>新建任务</button></div>
+    </header>
+    <div class="content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-label" id="greeting"></p>
+          <h1 id="hero-title">今天，学点什么？</h1>
+          <p>整理课程待办，留出一段不被打扰的时间。</p>
+          <a class="hero-action" href="#focus"><span data-icon="play"></span>开始专注</a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span class="orbit orbit-outer"></span><span class="orbit orbit-inner"></span><span class="planet"></span><span class="art-spark">✦</span><span class="notebook"><i></i><b></b><b></b><b></b></span></div>
+      </section>
+
+      <section class="metrics" aria-label="学习进度">
+        <article class="metric"><span class="metric-icon peach" data-icon="list"></span><div><h2>待完成</h2><p><strong id="pending-count">0</strong> 项</p></div></article>
+        <article class="metric"><span class="metric-icon green" data-icon="check"></span><div><h2>已完成任务</h2><p><strong id="done-count">0</strong> 项</p></div></article>
+        <article class="metric"><span class="metric-icon blue" data-icon="clock"></span><div><h2>今日专注</h2><p><strong id="focus-count">0</strong> 分钟</p></div></article>
+      </section>
+
+      <div class="workspace">
+        <section class="panel tasks" id="tasks" aria-labelledby="tasks-title">
+          <div class="panel-heading"><div><h2 id="tasks-title">课程任务</h2><p>按截止日期排列</p></div><button class="outline icon-only" type="button" aria-label="添加课程任务" title="添加课程任务" data-add><span data-icon="plus"></span></button></div>
+          <div class="tabs" aria-label="按状态筛选任务"><button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="pending" aria-pressed="false">待完成</button><button type="button" data-filter="done" aria-pressed="false">已完成</button></div>
+          <ul id="task-list"></ul>
+          <div class="task-footer"><span id="task-progress"></span><progress id="progress" max="1" value="0" aria-label="任务完成进度"></progress></div>
+        </section>
+
+        <section class="panel focus" id="focus" aria-labelledby="focus-title">
+          <div class="panel-heading"><div><h2 id="focus-title">专注计时</h2><p>一次只做一件事</p></div><span class="metric-icon peach" data-icon="clock"></span></div>
+          <div class="timer-modes" aria-label="选择计时模式"><button data-mode="focus" type="button" aria-pressed="true">专注</button><button data-mode="break" type="button" aria-pressed="false">短休息</button></div>
+          <div class="timer-dial"><div class="dial-center"><span id="timer-clock" role="timer" aria-label="剩余时间">25:00</span><span id="timer-label">专注时间</span></div></div>
+          <div class="timer-actions"><button id="timer-toggle" class="primary" type="button"><span data-icon="play"></span><span>开始</span></button><button id="timer-reset" type="button" class="outline icon-only" aria-label="重置计时" title="重置计时"><span data-icon="reset"></span></button></div>
+        </section>
+      </div>
+
+      <section class="panel assistant" id="assistant" aria-labelledby="assistant-title">
+        <div class="panel-heading"><div><h2 id="assistant-title"><span class="inline-spark" data-icon="spark"></span>学习助手</h2><p>按学习目标生成草稿和提问，可复制到 ChatGPT 继续讨论。</p></div></div>
+        <form id="assistant-form">
+          <div class="tabs assistant-modes" aria-label="学习助手模式"><button type="button" data-assist="plan" aria-pressed="true">拆解作业</button><button type="button" data-assist="review" aria-pressed="false">安排复习</button><button type="button" data-assist="clarify" aria-pressed="false">理解知识点</button></div>
+          <label for="assistant-input">学习目标</label>
+          <textarea id="assistant-input" rows="3" maxlength="1200" required placeholder="例如：周五前完成 1500 字的社会学论文，今天有 45 分钟。"></textarea>
+          <button class="primary" type="submit"><span data-icon="spark"></span>生成学习草稿</button>
+        </form>
+        <div id="assistant-result" class="assistant-result" hidden>
+          <h3>学习草稿</h3><p id="assistant-topic"></p><ol id="assistant-steps"></ol>
+          <div class="assistant-actions"><button class="outline" id="copy-prompt" type="button"><span data-icon="copy"></span>复制 AI 提问</button><a id="open-chatgpt" class="outline" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/">打开 ChatGPT</a></div>
+          <details><summary>查看 AI 提问</summary><pre id="assistant-prompt"></pre></details>
+        </div>
+      </section>
+      <section class="panel break-games" id="games" aria-labelledby="games-title">
+        <div class="panel-heading"><div><h2 id="games-title"><span class="inline-spark" data-icon="game"></span>课间小游戏</h2><p>专注一轮后，换个脑筋。</p></div></div>
+        <div class="game-layout">
+          <article class="game-card memory-card" aria-labelledby="memory-title">
+            <div class="game-heading"><span class="game-badge" data-icon="cards"></span><div><h3 id="memory-title">翻牌找搭档</h3><p>翻两张牌，找齐 6 对校园图案。</p></div></div>
+            <div class="game-score"><span>配对 <strong id="memory-pairs">0 / 6</strong></span><span>步数 <strong id="memory-moves">0</strong></span></div>
+            <div class="memory-board" id="memory-board" role="group" aria-label="翻牌棋盘"></div>
+            <p class="game-status" id="memory-status" role="status">任选两张牌开始。</p>
+            <div class="game-footer"><span id="memory-best">最佳 · 暂无</span><button type="button" class="outline" id="memory-reset"><span data-icon="reset"></span>重新洗牌</button></div>
+          </article>
+          <article class="game-card reaction-card" aria-labelledby="reaction-title">
+            <div class="game-heading"><span class="game-badge" data-icon="bolt"></span><div><h3 id="reaction-title">反应力挑战</h3><p>看到绿灯后，尽快按下按钮。</p></div></div>
+            <button type="button" class="reaction-pad" id="reaction-pad" data-phase="idle" aria-describedby="reaction-status">
+              <span class="reaction-light" aria-hidden="true"></span><strong id="reaction-title-text">准备好了吗？</strong><span id="reaction-action">点击开始</span>
+            </button>
+            <p class="game-status" id="reaction-status" role="status">也可以用空格键或回车操作。</p>
+            <div class="game-footer"><span id="reaction-best">最快 · 暂无</span></div>
+          </article>
+        </div>
+      </section>
+      <footer>任务、专注记录和小游戏成绩保存在此浏览器。</footer>
+    </div>
+  </main>
+
+  <dialog id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form">
+      <div class="panel-heading"><h2 id="dialog-title">新建任务</h2><button id="close-dialog" type="button" class="outline icon-only" aria-label="关闭"><span data-icon="close"></span></button></div>
+      <label for="task-title">任务名称</label><input id="task-title" maxlength="80" required placeholder="例如：完成高数习题" autofocus>
+      <label for="task-course">课程</label><input id="task-course" maxlength="30" placeholder="例如：高等数学">
+      <label for="task-date">截止日期</label><input id="task-date" type="date" required>
+      <div class="dialog-actions"><button id="delete-task" class="danger" type="button" hidden>删除任务</button><button id="cancel-dialog" class="outline" type="button">取消</button><button class="primary" type="submit">保存任务</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
